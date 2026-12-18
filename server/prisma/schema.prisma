@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite for the demo. To move to PostgreSQL: change provider to "postgresql",
+// set DATABASE_URL, and run `npx prisma db push`.
+// JSON-shaped fields are stored as strings so the same schema works on both.
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  phone        String?
+  language     String     @default("English") // preference only; AI replies are English for now
+  experience   String?    // e.g. "Less than 2 years"
+  passwordHash String
+  role         String     @default("FARMER") // FARMER | EXTENSION_OFFICER | ADMIN
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  farms        Farm[]
+  cases        FarmCase[]
+  media        Media[]
+  resets       PasswordReset[]
+}
+
+// "kind" keeps the model extensible: CROP today, POULTRY later (see README roadmap).
+model Farm {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  location    String
+  crops       String   // comma-separated
+  kind        String   @default("CROP") // CROP | POULTRY (future)
+  farmType    String?  // e.g. Smallholder, Commercial, Cooperative
+  sizeHectares Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// One case = the report, the AI assessment and the recommendations.
+model FarmCase {
+  id              String             @id @default(cuid())
+  userId          String
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  crop            String
+  location        String
+  description     String
+  startedWhen     String?
+  imageFile       String?            // first photo; kept for older cases. New cases use Media rows.
+  cropVariety     String?
+  growthStage     String?
+  cropCanonical   String?            // knowledge-base crop it was matched to, if any. "crop" keeps the farmer's own words.
+  state           String?
+  lga             String?
+  community       String?
+  latitude        Float?             // only when the farmer chose to share GPS
+  longitude       Float?
+  clientRef       String?            // idempotency key: stops double submissions
+  summary         String
+  assessment      String             // JSON: [{cause, likelihood, reasoning}]
+  recommendations String             // JSON: string[]
+  safetyWarnings  String             // JSON: string[]
+  sources         String             // JSON: [{id, title, source, status}]
+  severity        String             // low | medium | high
+  weather         String?            // JSON, only from the weather API
+  costEstimate    String?            // JSON, only from verified price data
+  followUpStatus  String             @default("NOT_SCHEDULED")
+  domain          String             @default("CROP") // CROP | POULTRY (future)
+  status          String             @default("ACTIVE") // ACTIVE | IMPROVING | UNRESOLVED | ESCALATED | RESOLVED
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  reminders       FollowUpReminder[]
+  updates         CaseUpdate[]
+  media           Media[]
+  escalation      ExpertEscalation?
+
+  @@unique([userId, clientRef])
+  @@index([userId, createdAt])
+}
+
+// Photos and videos. Only a reference (file name) is stored; the bytes live on disk under uploads/<userId>/.
+// caseId is null until the report is submitted; unattached rows older than a day are deleted by a cleanup job.
+model Media {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caseId      String?
+  case        FarmCase? @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  kind        String    // IMAGE | VIDEO
+  file        String    @unique // stored file name, e.g. <uuid>.jpg
+  mime        String
+  sizeBytes   Int
+  durationSec Float?    // videos only
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, caseId])
+  @@index([caseId])
+}
+
+// Farmer progress updates: what they did, how the crop looks now, optional new photo.
+model CaseUpdate {
+  id         String   @id @default(cuid())
+  caseId     String
+  case       FarmCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  outcome    String   // IMPROVED | NOT_IMPROVED | WORSE | RESOLVED
+  actionTaken String?
+  note       String?
+  imageFile  String?
+  createdAt  DateTime @default(now())
+
+  @@index([caseId, createdAt])
+}
+
+model FollowUpReminder {
+  id         String    @id @default(cuid())
+  caseId     String
+  case       FarmCase  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  dueAt      DateTime
+  reason     String
+  done       Boolean   @default(false)
+  outcome    String?   // IMPROVED | NOT_IMPROVED | WORSE | RESOLVED
+  farmerNote String?
+  createdAt  DateTime  @default(now())
+
+  @@index([caseId, done])
+}
+
+// Password reset tokens. Only a SHA-256 hash is stored, never the token itself.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model ExpertEscalation {
+  id        String   @id @default(cuid())
+  caseId    String   @unique
+  case      FarmCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  reason    String
+  status    String   @default("OPEN") // OPEN | IN_REVIEW | RESOLVED
+  createdAt DateTime @default(now())
+}
