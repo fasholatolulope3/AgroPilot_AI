@@ -35,6 +35,7 @@ app.use(express.json({ limit: "1mb" }));
 
 app.get("/", (_req, res) => res.json({ ok: true, service: "agropilot-server" }));
 app.get("/api/health", (_req, res) => res.json({ ok: true, service: "agropilot-server" }));
+app.get("/favicon.ico", (_req, res) => res.status(204).end());
 
 const EXT: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
 const upload = multer({
