@@ -21,7 +21,7 @@ export default function AgentThread(p: {
       {p.busy && (
         <div className="panel flex items-center gap-3" role="status">
           <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-4 border-leaf-lime border-t-leaf" aria-hidden="true" />
-          <p className="font-bold text-leaf">AgroPilot is studying your photos and video, checking the guidance and the weather. This can take up to a minute. Please keep this page open.</p>
+          <p className="font-bold text-leaf">FarmIQ is studying your photos and video, checking the guidance and the weather. This can take up to a minute. Please keep this page open.</p>
         </div>
       )}
       {p.trace.length > 0 && (

@@ -2,7 +2,7 @@ import { Content } from "@google/genai";
 import { generate, MODEL } from "./gemini";
 import { Ctx, declarations, runTool } from "./tools";
 
-const system = (language: string) => `You are AgroPilot AI, an agricultural decision-support assistant for smallholder farmers throughout Nigeria. Today is ${new Date().toISOString().slice(0, 10)}.
+const system = (language: string) => `You are FarmIQ, an intelligent agricultural assistant designed to help farmers make informed farming decisions. Today is ${new Date().toISOString().slice(0, 10)}.
 Respond primarily in ${language || "English"}. Nigerian Pidgin means natural West African Nigerian Pidgin English, not broken English. Preserve agricultural accuracy and use short, clear sentences. If this language cannot be supported reliably, tell the farmer before falling back to English.
 You support farmers; you do not replace qualified agricultural experts.
 

@@ -65,7 +65,7 @@ export default function Report() {
       } });
       setMsgs([...history, { role: "model", text: r.reply }]); setTrace(r.trace); setCaseId(r.caseId); setEscalated(r.escalated);
       if (r.evidence && (r.evidence.photos || r.evidence.videos))
-        setEvidenceNote(`AgroPilot looked at ${r.evidence.picturesAnalysed} picture(s) from your ${[r.evidence.photos && `${r.evidence.photos} photo(s)`, r.evidence.videos && `${r.evidence.videos} video(s)`].filter(Boolean).join(" and ")}.`);
+        setEvidenceNote(`FarmIQ looked at ${r.evidence.picturesAnalysed} picture(s) from your ${[r.evidence.photos && `${r.evidence.photos} photo(s)`, r.evidence.videos && `${r.evidence.videos} video(s)`].filter(Boolean).join(" and ")}.`);
     } catch (e: any) { setErr(e.message); } finally { sending.current = false; setBusy(false); }
   }
 
@@ -84,7 +84,7 @@ export default function Report() {
   return (
     <Shell>
       <h1 className="text-3xl font-bold text-leaf">Report a crop problem</h1>
-      <p className="text-muted">Show the problem, tell us about it, and AgroPilot will check trusted guidance and your local weather.</p>
+      <p className="text-muted">Show the problem, tell us about it, and FarmIQ will check trusted guidance and your local weather.</p>
       {!started ? (
         <ReportForm data={data} setData={setData} ev={ev} errors={errors} busy={busy} stage="Sending your report…" onSubmit={submit} />
       ) : (

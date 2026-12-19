@@ -14,7 +14,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   try {
     res = await fetch(BASE + path, { method: opts.method || (body ? "POST" : "GET"), headers, body });
   } catch {
-    throw new Error("Cannot reach the AgroPilot server. Check that it is running and your connection works.");
+    throw new Error("Cannot reach the FarmIQ server. Check that it is running and your connection works.");
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && t) { clearToken(); window.location.href = "/"; }

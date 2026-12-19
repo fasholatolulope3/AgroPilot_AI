@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FarmIQ logo">
+  <rect width="64" height="64" rx="16" fill="#174C35"/>
+  <!-- Outer leaf mark -->
+  <path d="M32 50V26" stroke="#C7E78B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M32 28c0-10 6.5-16 17-16 0 10.5-6 16-17 16Z" fill="#C7E78B"/>
+  <path d="M32 37c0-8.5-5.5-13.5-15-13.5 0 8.5 5 13.5 15 13.5Z" fill="#2E8B57"/>
+  <!-- Subtle intelligence / signal node -->
+  <circle cx="32" cy="24" r="3.5" fill="#FFFFFF"/>
+  <path d="M46 43l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Z" fill="#C7E78B"/>
+</svg>

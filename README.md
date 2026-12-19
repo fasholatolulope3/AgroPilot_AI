@@ -1,4 +1,4 @@
-# AgroPilot AI (hackathon MVP)
+# FarmIQ (formerly AgroPilot AI)
 
 Agentic crop-problem assistant for smallholder farmers (Kwara State, Nigeria first).
 `server/` = Express + TypeScript + Prisma (SQLite) + Gemini. `web/` = Next.js + Tailwind.

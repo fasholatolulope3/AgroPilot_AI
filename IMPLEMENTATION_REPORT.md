@@ -1,4 +1,4 @@
-# AgroPilot AI Implementation Report
+# FarmIQ Implementation Report (formerly AgroPilot AI)
 
 ## Root cause of weather lookup failure
 

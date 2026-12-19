@@ -154,3 +154,16 @@ model ExpertEscalation {
   status    String   @default("OPEN") // OPEN | IN_REVIEW | RESOLVED
   createdAt DateTime @default(now())
 }
+
+// Public Contact Us form submissions. Stored in the database so no message is lost or faked.
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("NEW") // NEW | READ | RESOLVED
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

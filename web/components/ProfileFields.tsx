@@ -38,7 +38,7 @@ export default function ProfileFields({ f, setF }: { f: ProfileForm; setF: (f: P
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label className="label" htmlFor="lang">Preferred language</label>
           <select id="lang" className="field" value={f.language} onChange={set("language")}>{LANGUAGES.map((l) => <option key={l}>{l}</option>)}</select>
-          <p className="mt-1 text-base text-muted">AgroPilot and the AI assistant use this preference.</p></div>
+          <p className="mt-1 text-base text-muted">FarmIQ and the AI assistant use this preference.</p></div>
         <div><label className="label" htmlFor="exp">Farming experience</label>
           <select id="exp" className="field" value={f.experience} onChange={set("experience")}><option value="">Prefer not to say</option>{EXPERIENCE.map((l) => <option key={l}>{l}</option>)}</select></div>
       </div>

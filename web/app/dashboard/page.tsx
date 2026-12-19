@@ -57,7 +57,7 @@ export default function Dashboard() {
       <section className="mt-8"><h2 className="text-2xl font-bold text-leaf">Follow-up reminders</h2>
         <div className="mt-3 space-y-3">
           {rem === null ? <p className="text-muted">Loading...</p> : rem.length === 0
-            ? <Empty>No reminders right now. When AgroPilot saves a case, a check-up date appears here.</Empty>
+            ? <Empty>No reminders right now. When FarmIQ saves a case, a check-up date appears here.</Empty>
             : rem.map((r) => <ReminderCard key={r.id} r={r} done={load} />)}
         </div>
       </section>

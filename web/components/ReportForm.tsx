@@ -60,7 +60,7 @@ export default function ReportForm(p: {
       </Section>
 
       {p.errors.length > 0 && <div role="alert" className="space-y-1 rounded-lg bg-red-50 p-3 font-bold text-red-800">{p.errors.map((e, i) => <p key={i}>• {e}</p>)}</div>}
-      {p.ev.photos + p.ev.videos === 0 && <p className="rounded-lg bg-amber-50 p-3 text-base text-amber-900">You have not added a photo or video. You can still send the report, but pictures help AgroPilot give better advice.</p>}
+      {p.ev.photos + p.ev.videos === 0 && <p className="rounded-lg bg-amber-50 p-3 text-base text-amber-900">You have not added a photo or video. You can still send the report, but pictures help FarmIQ give better advice.</p>}
       {p.ev.failed > 0 && <ErrorNote>{p.ev.failed} file(s) did not upload. Tap “Try again” on the file, or remove it.</ErrorNote>}
 
       <button className="btn w-full text-xl" disabled={p.busy || waiting}>

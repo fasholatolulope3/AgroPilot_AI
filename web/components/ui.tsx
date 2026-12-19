@@ -1,15 +1,26 @@
 import Link from "next/link";
 
-export const TAGLINE = "From Crop Problems to Smarter Farming Decisions.";
+export const TAGLINE = "Smarter Farming. Better Decisions. Stronger Harvests.";
 
 export function Logo({ light = false }: { light?: boolean }) {
+  const bg = light ? "#C7E78B" : "#174C35";
+  const stem = light ? "#174C35" : "#C7E78B";
+  const leafMain = light ? "#174C35" : "#C7E78B";
+  const leafAccent = light ? "#2E8B57" : "#2E8B57";
+  const node = light ? "#FFFFFF" : "#FFFFFF";
   return (
-    <span className={`inline-flex items-center gap-2 text-xl font-bold ${light ? "text-white" : "text-leaf"}`}>
-      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="16" fill="#C7E78B" />
-        <path d="M16 26V14M16 14c0-5 3-8 8-8 0 5-3 8-8 8ZM16 18c0-4-2.5-6.5-7-6.5 0 4 2.5 6.5 7 6.5Z" stroke="#174C35" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <span className={`inline-flex items-center gap-2.5 text-xl font-bold tracking-tight ${light ? "text-white" : "text-leaf"}`}>
+      <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
+        <rect width="64" height="64" rx="16" fill={bg} />
+        <path d="M32 50V26" stroke={stem} strokeWidth="4" strokeLinecap="round" />
+        <path d="M32 28c0-10 6.5-16 17-16 0 10.5-6 16-17 16Z" fill={leafMain} />
+        <path d="M32 37c0-8.5-5.5-13.5-15-13.5 0 8.5 5 13.5 15 13.5Z" fill={leafAccent} />
+        <circle cx="32" cy="24" r="3.5" fill={node} />
+        <path d="M46 43l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Z" fill={stem} />
       </svg>
-      AgroPilot AI
+      <span>
+        Farm<span className={light ? "text-leaf-lime" : "text-leaf-mid"}>IQ</span>
+      </span>
     </span>
   );
 }

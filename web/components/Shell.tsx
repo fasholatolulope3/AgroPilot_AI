@@ -49,7 +49,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <div className="mx-auto max-w-5xl px-4 pb-16 pt-6">
         {children}
-        <p className="mt-10 text-base text-muted">AgroPilot AI supports farmers but does not replace a qualified agricultural expert. Advice can be wrong; when unsure, ask your extension officer.</p>
+        <p className="mt-10 text-base text-muted">FarmIQ supports farmers but does not replace a qualified agricultural expert. Advice can be wrong; when unsure, ask your extension officer.</p>
       </div>
     </div>
   );

@@ -33,8 +33,8 @@ app.use(cors({
 }));
 app.use(express.json({ limit: "1mb" }));
 
-app.get("/", (_req, res) => res.json({ ok: true, service: "agropilot-server" }));
-app.get("/api/health", (_req, res) => res.json({ ok: true, service: "agropilot-server" }));
+app.get("/", (_req, res) => res.json({ ok: true, service: "farmiq-server" }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, service: "farmiq-server" }));
 app.get("/favicon.ico", (_req, res) => res.status(204).end());
 
 const EXT: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
@@ -250,6 +250,52 @@ app.post("/api/cases/:id/updates", requireAuth, wrap(async (req, res) => {
   res.json({ ok: true, ...(await applyCaseUpdate(c.id, { outcome: b.outcome, actionTaken: b.actionTaken, note: b.note, imageFile: b.imageId, reminderId: open?.id })) });
 }));
 
+// ---------- Contact Us (public, validated, rate-limited & persisted) ----------
+const contactHits = new Map<string, number[]>();
+const CONTACT_WINDOW_MS = 15 * 60 * 1000;
+const CONTACT_MAX = 5;
+
+function isContactRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (contactHits.get(ip) ?? []).filter((t) => now - t < CONTACT_WINDOW_MS);
+  if (recent.length >= CONTACT_MAX) { contactHits.set(ip, recent); return true; }
+  recent.push(now);
+  contactHits.set(ip, recent);
+  if (contactHits.size > 500) {
+    for (const [k, v] of contactHits) if (!v.some((t) => now - t < CONTACT_WINDOW_MS)) contactHits.delete(k);
+  }
+  return false;
+}
+
+const ContactSchema = z.object({
+  name: z.string().transform(clean).pipe(z.string().min(2, "Please enter your full name.").max(100)),
+  email: z.string().trim().toLowerCase().email("Please enter a valid email address.").max(160),
+  subject: z.string().transform(clean).pipe(z.string().min(3, "Please enter a short subject.").max(150)),
+  message: z.string().transform(clean).pipe(z.string().min(10, "Please write at least 10 characters.").max(3000)),
+  website: z.string().max(200).optional(), // honeypot: real users leave this empty
+  formStartedAt: z.number().optional(),
+});
+
+app.post("/api/contact", wrap(async (req, res) => {
+  const b = ContactSchema.parse(req.body);
+  // Silently ignore bot submissions that filled the hidden honeypot field.
+  if (b.website && b.website.trim().length > 0) return res.json({ ok: true, id: "received" });
+  if (typeof b.formStartedAt === "number" && Date.now() - b.formStartedAt < 1500) {
+    return res.status(400).json({ error: "Please take a moment to review your message before sending." });
+  }
+  const forwarded = String(req.headers["x-forwarded-for"] ?? "").split(",")[0].trim();
+  const ip = forwarded || req.ip || "unknown";
+  if (isContactRateLimited(ip)) {
+    return res.status(429).json({ error: "Too many messages sent from this connection. Please wait 15 minutes and try again." });
+  }
+  const saved = await prisma.contactMessage.create({
+    data: { name: b.name, email: b.email, subject: b.subject, message: b.message },
+    select: { id: true },
+  });
+  console.log(`[contact] saved message ${saved.id} (${b.subject})`);
+  res.status(201).json({ ok: true, id: saved.id });
+}));
+
 // ---------- Expert review (basic) ----------
 app.get("/api/expert/escalations", requireAuth, wrap(async (req, res) => {
   if (!["EXTENSION_OFFICER", "ADMIN"].includes(req.user.role)) return res.status(403).json({ error: "Extension officers only." });
@@ -266,7 +312,7 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 if (!process.env.VERCEL) {
   const port = Number(process.env.PORT) || 4000;
   app.listen(port, () => {
-    console.log(`AgroPilot API on http://localhost:${port}`);
+    console.log(`FarmIQ API on http://localhost:${port}`);
     // Remove uploads that never became part of a report (and abandoned half-uploads): at start-up, then hourly.
     const sweep = () => cleanupOrphans().then((r) => { if (r.orphans || r.tmp) console.log(`[cleanup] removed ${r.orphans} unattached uploads, ${r.tmp} partial files`); }).catch((e) => console.error("[cleanup]", e?.message));
     sweep(); setInterval(sweep, 3600 * 1000).unref();
