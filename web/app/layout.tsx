@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Atkinson_Hyperlegible } from "next/font/google";
 import { LanguageProvider } from "@/lib/i18n";
+import { SubscriptionProvider } from "@/lib/subscriptionStore";
 
 const body = Atkinson_Hyperlegible({
   weight: ["400", "700"],
@@ -21,6 +22,10 @@ export const metadata: Metadata = {
   },
   description:
     "FarmIQ empowers farmers with AI-powered crop disease insights, agricultural intelligence, weather information and practical farming guidance.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: "/icon.svg",
+  },
   openGraph: {
     type: "website",
     siteName: "FarmIQ",
@@ -63,7 +68,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <SubscriptionProvider>{children}</SubscriptionProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

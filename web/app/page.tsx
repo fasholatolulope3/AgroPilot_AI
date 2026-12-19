@@ -30,6 +30,9 @@ export default function Landing() {
               <Logo light />
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <LanguageSelector />
+                <Link href="/pricing" className="rounded-xl px-4 py-2 font-bold hover:bg-white/10">
+                  {t("nav.pricing")}
+                </Link>
                 <Link href="/login" className="rounded-xl px-4 py-2 font-bold hover:bg-white/10">
                   {t("landing.login")}
                 </Link>

@@ -10,6 +10,7 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/report", label: "Report problem" },
   { href: "/cases", label: "My cases" },
+  { href: "/dashboard/subscription", label: "Subscription" },
   { href: "/profile", label: "Profile" },
 ];
 
@@ -33,8 +34,20 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/dashboard"><Logo /></Link>
           <nav className="order-3 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto" aria-label="Main">
             {NAV.map((n) => {
-              const on = path === n.href || (n.href !== "/dashboard" && path.startsWith(n.href));
-              const label = n.href === "/dashboard" ? t("nav.dashboard") : n.href === "/report" ? t("nav.report") : n.href === "/cases" ? t("nav.cases") : t("nav.profile");
+              const on =
+                n.href === "/dashboard"
+                  ? path === "/dashboard"
+                  : path === n.href || path.startsWith(n.href + "/");
+              const label =
+                n.href === "/dashboard"
+                  ? t("nav.dashboard")
+                  : n.href === "/report"
+                    ? t("nav.report")
+                    : n.href === "/cases"
+                      ? t("nav.cases")
+                      : n.href === "/dashboard/subscription"
+                        ? t("nav.subscription")
+                        : t("nav.profile");
               return (
                 <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
                   className={`relative whitespace-nowrap rounded-lg px-3 py-2 font-bold ${on ? "bg-leaf-soft text-leaf" : "text-muted hover:text-leaf"}`}>

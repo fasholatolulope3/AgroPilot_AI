@@ -8,11 +8,14 @@ import { api } from "@/lib/api";
 import { newRef } from "@/lib/media";
 import { splitLocation } from "@/lib/ng";
 import { useLanguage } from "@/lib/i18n";
+import { AiLimitBanner, DiagnosisLimitBanner, PremiumFeatureBadge } from "@/components/subscription/UpgradePrompts";
+import { useSubscription } from "@/lib/subscriptionStore";
 
 const EMPTY: ReportData = { crop: "", variety: "", growthStage: "", description: "", startedWhen: "", loc: { state: "", lga: "", community: "" } };
 
 export default function Report() {
   const { language } = useLanguage();
+  const { incrementDemoUsage } = useSubscription();
   const [data, setData] = useState<ReportData>(EMPTY);
   const ev = useEvidence();
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -64,6 +67,9 @@ export default function Report() {
         mediaIds: ev.mediaIds, clientRef: clientRef.current, messages: history,
       } });
       setMsgs([...history, { role: "model", text: r.reply }]); setTrace(r.trace); setCaseId(r.caseId); setEscalated(r.escalated);
+      incrementDemoUsage("aiQuestionsUsed", 1);
+      if (history.length === 0 && ev.photos + ev.videos > 0) incrementDemoUsage("imageDiagnosesUsed", 1);
+      if (r.caseId) incrementDemoUsage("savedReportsUsed", 1);
       if (r.evidence && (r.evidence.photos || r.evidence.videos))
         setEvidenceNote(`FarmIQ looked at ${r.evidence.picturesAnalysed} picture(s) from your ${[r.evidence.photos && `${r.evidence.photos} photo(s)`, r.evidence.videos && `${r.evidence.videos} video(s)`].filter(Boolean).join(" and ")}.`);
     } catch (e: any) { setErr(e.message); } finally { sending.current = false; setBusy(false); }
@@ -85,6 +91,14 @@ export default function Report() {
     <Shell>
       <h1 className="text-3xl font-bold text-leaf">Report a crop problem</h1>
       <p className="text-muted">Show the problem, tell us about it, and FarmIQ will check trusted guidance and your local weather.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <PremiumFeatureBadge feature="voice" />
+        <PremiumFeatureBadge feature="priority" />
+      </div>
+      <div className="mt-3 space-y-3">
+        <AiLimitBanner compact />
+        <DiagnosisLimitBanner />
+      </div>
       {!started ? (
         <ReportForm data={data} setData={setData} ev={ev} errors={errors} busy={busy} stage="Sending your report…" onSubmit={submit} />
       ) : (

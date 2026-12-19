@@ -4,8 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import Shell from "@/components/Shell";
 import WeatherCard from "@/components/WeatherCard";
 import ReminderCard from "@/components/ReminderCard";
+import UsageMeter from "@/components/subscription/UsageMeter";
 import { api } from "@/lib/api";
 import { Empty, ErrorNote, Stat } from "@/components/ui";
+import { formatDisplayDate, formatNGN, getNextRecommendedPlan } from "@/lib/subscriptions";
+import { useSubscription } from "@/lib/subscriptionStore";
 
 export default function Dashboard() {
   const [me, setMe] = useState<any>(null); const [stats, setStats] = useState<any>(null); const [rem, setRem] = useState<any[] | null>(null); const [err, setErr] = useState("");
@@ -16,6 +19,8 @@ export default function Dashboard() {
   useEffect(() => { load(); }, [load]);
   const farm = me?.farms?.[0];
   const dueCount = rem?.filter((r) => new Date(r.dueAt) <= new Date()).length ?? 0;
+  const { state: sub, plan } = useSubscription();
+  const recommended = getNextRecommendedPlan(sub.planId);
 
   return (
     <Shell>
@@ -53,6 +58,46 @@ export default function Dashboard() {
           </section>
         )}
       </div>
+
+      <section className="panel mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-bold text-leaf">{plan.name}</h2>
+              <span className={`chip text-xs ${sub.status === "active" ? "bg-green-100 text-green-900" : "bg-amber-100 text-amber-900"}`}>
+                {sub.status === "active" ? "Demo active" : "Demo cancelled"}
+              </span>
+            </div>
+            <p className="mt-0.5 text-sm text-muted">
+              {formatNGN(plan.monthlyPriceNGN)}/mo · {sub.billing} · Renewal (mock): {formatDisplayDate(sub.renewalDateIso)}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/dashboard/subscription" className="btn-ghost min-h-[42px] px-4 text-sm">
+              Manage Subscription
+            </Link>
+            {recommended && (
+              <Link href="/pricing" className="btn min-h-[42px] px-4 text-sm">
+                Upgrade Plan
+              </Link>
+            )}
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <UsageMeter
+            label="AI Questions"
+            used={sub.usage.aiQuestionsUsed}
+            limit={plan.allocations.aiQuestionsPerMonth}
+            recommendedPlan={recommended}
+          />
+          <UsageMeter
+            label="Crop Image Diagnoses"
+            used={sub.usage.imageDiagnosesUsed}
+            limit={plan.allocations.imageDiagnosesPerMonth}
+            recommendedPlan={recommended}
+          />
+        </div>
+      </section>
 
       <section className="mt-8"><h2 className="text-2xl font-bold text-leaf">Follow-up reminders</h2>
         <div className="mt-3 space-y-3">

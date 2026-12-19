@@ -108,6 +108,7 @@ export default function Footer() {
               <li><Link href="/report" className={linkCls}>{t("footer.assistant")}</Link></li>
               <li><Link href="/report" className={linkCls}>{t("footer.diagnosis")}</Link></li>
               <li><Link href="/dashboard" className={linkCls}>{t("footer.weatherIntel")}</Link></li>
+              <li><Link href="/pricing" className={linkCls}>{t("footer.pricing")}</Link></li>
               <li><Link href="/contact" className={linkCls}>{t("footer.contactUs")}</Link></li>
             </ul>
           </nav>
