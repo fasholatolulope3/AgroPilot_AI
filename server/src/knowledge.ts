@@ -6,7 +6,12 @@ export type KBEntry = {
   signs: string; actions: string[]; escalate: string; source: string; status: string;
 };
 
-const kb: KBEntry[] = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "knowledge.json"), "utf8"));
+export function dataPath(file: string) {
+  const rel = path.join(__dirname, "..", "data", file);
+  return fs.existsSync(rel) ? rel : path.join(process.cwd(), "data", file);
+}
+
+const kb: KBEntry[] = JSON.parse(fs.readFileSync(dataPath("knowledge.json"), "utf8"));
 export const byId = (id: string) => kb.find((k) => k.id === id);
 
 // Simple keyword retrieval. Swap for embeddings + a vector store later.

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Type, FunctionDeclaration } from "@google/genai";
 import { prisma } from "./db";
 import { generate, MODEL } from "./gemini";
-import { retrieve, byId } from "./knowledge";
+import { retrieve, byId, dataPath } from "./knowledge";
 import { fetchWeather } from "./weather";
 import type { Visual } from "./visuals";
 
@@ -101,7 +101,7 @@ async function exec(name: string, a: any, ctx: Ctx): Promise<Result> {
     }
     case "estimateFarmCost": {
       const prices: { item: string; unit: string; unitPriceNGN: number; date: string; source: string }[] =
-        JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "prices.json"), "utf8"));
+        JSON.parse(fs.readFileSync(dataPath("prices.json"), "utf8"));
       const items = z.array(z.object({ name: z.string(), quantity: z.number().positive() })).parse(a.items);
       const lines: unknown[] = []; const unverified: string[] = [];
       for (const it of items) {

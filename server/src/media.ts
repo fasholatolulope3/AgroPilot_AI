@@ -1,11 +1,14 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import { probeVideo } from "./video";
 
 // Photo + video verification by file CONTENT (not by what the browser claims), size and duration limits.
 
-export const UPLOADS = path.join(__dirname, "..", "uploads");
+export const UPLOADS = process.env.VERCEL
+  ? path.join(os.tmpdir(), "agropilot-uploads")
+  : path.join(__dirname, "..", "uploads");
 export const LIMITS = {
   maxImages: 6, maxVideos: 2,
   imageBytes: 10 * 1024 * 1024, videoBytes: 100 * 1024 * 1024, videoSeconds: 30,

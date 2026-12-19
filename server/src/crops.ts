@@ -1,9 +1,9 @@
 import fs from "fs";
-import path from "path";
+import { dataPath } from "./knowledge";
 
 // Matches whatever the farmer typed against crops that have entries in the knowledge base.
 // The farmer's own words are always kept; the match is only used to improve retrieval.
-const KB_CROPS: string[] = [...new Set((JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "knowledge.json"), "utf8")) as { crop: string }[]).map((e) => e.crop).filter((c) => c !== "general"))];
+const KB_CROPS: string[] = [...new Set((JSON.parse(fs.readFileSync(dataPath("knowledge.json"), "utf8")) as { crop: string }[]).map((e) => e.crop).filter((c) => c !== "general"))];
 
 const ALIASES: Record<string, string> = {
   manioc: "cassava", tapioca: "cassava", rogo: "cassava", gari: "cassava", "cassava tuber": "cassava",

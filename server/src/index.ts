@@ -13,7 +13,7 @@ import { runAgent } from "./agent";
 import { Ctx } from "./tools";
 import { fetchWeather } from "./weather";
 import { applyCaseUpdate, OUTCOMES } from "./cases";
-import { LIMITS } from "./media";
+import { LIMITS, UPLOADS } from "./media";
 import { prepareVisuals } from "./visuals";
 import { clean, matchCrop } from "./crops";
 import { mediaRouter } from "./routes.media";
@@ -21,10 +21,21 @@ import { cleanupOrphans } from "./mediaStore";
 import { COMMON_CROPS } from "./geo";
 
 const app = express();
-app.use(cors({ origin: process.env.WEB_ORIGIN || "http://localhost:3000" }));
+const allowedOrigins = (process.env.WEB_ORIGIN || "http://localhost:3000")
+  .split(",")
+  .map((s) => s.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ""))) return cb(null, true);
+    cb(null, false);
+  },
+}));
 app.use(express.json({ limit: "1mb" }));
 
-const UPLOADS = path.join(__dirname, "..", "uploads");
+app.get("/", (_req, res) => res.json({ ok: true, service: "agropilot-server" }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, service: "agropilot-server" }));
+
 const EXT: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
 const upload = multer({
   limits: { fileSize: 8 * 1024 * 1024 },
@@ -70,7 +81,7 @@ app.post("/api/auth/forgot-password", wrap(async (req, res) => {
   if (u) {
     const token = crypto.randomBytes(32).toString("hex");
     await prisma.passwordReset.create({ data: { userId: u.id, tokenHash: sha(token), expiresAt: new Date(Date.now() + 30 * 60000) } });
-    link = `${process.env.WEB_ORIGIN || "http://localhost:3000"}/reset-password?token=${token}`;
+    link = `${allowedOrigins[0] || "http://localhost:3000"}/reset-password?token=${token}`;
     console.log(`[password reset] ${u.email}: ${link}`);
   }
   res.json({ ok: true, message: "If that email is registered, a reset link has been created.", ...(process.env.EXPOSE_RESET_LINK === "true" && link ? { devResetLink: link } : {}) });
@@ -251,10 +262,14 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "Something went wrong on the server." });
 });
 
-const port = Number(process.env.PORT) || 4000;
-app.listen(port, () => {
-  console.log(`AgroPilot API on http://localhost:${port}`);
-  // Remove uploads that never became part of a report (and abandoned half-uploads): at start-up, then hourly.
-  const sweep = () => cleanupOrphans().then((r) => { if (r.orphans || r.tmp) console.log(`[cleanup] removed ${r.orphans} unattached uploads, ${r.tmp} partial files`); }).catch((e) => console.error("[cleanup]", e?.message));
-  sweep(); setInterval(sweep, 3600 * 1000).unref();
-});
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT) || 4000;
+  app.listen(port, () => {
+    console.log(`AgroPilot API on http://localhost:${port}`);
+    // Remove uploads that never became part of a report (and abandoned half-uploads): at start-up, then hourly.
+    const sweep = () => cleanupOrphans().then((r) => { if (r.orphans || r.tmp) console.log(`[cleanup] removed ${r.orphans} unattached uploads, ${r.tmp} partial files`); }).catch((e) => console.error("[cleanup]", e?.message));
+    sweep(); setInterval(sweep, 3600 * 1000).unref();
+  });
+}
+
+export default app;
